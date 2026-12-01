@@ -84,3 +84,13 @@ export function requireSuperAdmin(req, res, next) {
     message: "Forbidden! Superadmin role required.",
   });
 }
+
+/**
+ * Load a list only when it belongs to the authenticated user.
+ */
+export async function getAccessibleListOrNull(req, listId) {
+  const row = await db.list.findOne({
+    where: { id: listId, userId: req.user.id },
+  });
+  return row ?? null;
+}

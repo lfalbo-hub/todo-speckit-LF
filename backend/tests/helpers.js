@@ -14,12 +14,23 @@ export const syncTestDatabase = async () => {
 };
 
 export const resetTestDatabase = async () => {
+  if (db.list) {
+    await db.list.destroy({ where: {} });
+  }
   if (db.session) {
     await db.session.destroy({ where: {} });
   }
   if (db.user) {
     await db.user.destroy({ where: {} });
   }
+};
+
+export const createListForUser = async (token, overrides = {}) => {
+  const res = await request(app)
+    .post("/todo/lists")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ name: "My List", ...overrides });
+  return res.body;
 };
 
 export const registerUser = async (overrides = {}) => {

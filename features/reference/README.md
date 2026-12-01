@@ -30,3 +30,4 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Area | Introduced |
 |------|------------|
 | User auth, JWT + Session, auth UI & router guards | [Feature 1 — User Authentication & Session Management](../feature-1-user-auth.md) |
+| Todo list CRUD, user-scoped ownership, `MenuBar`, single-view `Dashboard` | [Feature 2 — Todo List Management](../feature-2-todo-list-management.md) |
