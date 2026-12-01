@@ -29,4 +29,4 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 
 | Area | Introduced |
 |------|------------|
-| *(none yet)* | Add rows as features merge to `dev` |
+| User auth, JWT + Session, auth UI & router guards | [Feature 1 — User Authentication & Session Management](../feature-1-user-auth.md) |

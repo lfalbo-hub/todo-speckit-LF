@@ -1,12 +1,42 @@
+import request from "supertest";
+import app from "../server.js";
 import db from "../app/models/index.js";
 
-/** Sync schema for tests (no models registered in the starter shell). */
+let userCounter = 0;
+
 export const syncTestDatabase = async () => {
-  await db.sequelize.sync({ force: true });
+  await db.sequelize.query("SET FOREIGN_KEY_CHECKS = 0");
+  try {
+    await db.sequelize.sync({ force: true });
+  } finally {
+    await db.sequelize.query("SET FOREIGN_KEY_CHECKS = 1");
+  }
 };
 
-/**
- * Add feature-specific helpers here as you implement auth/lists/etc.
- * Example after Feature 1:
- *   export const registerUser = async (overrides = {}) => { … }
- */
+export const resetTestDatabase = async () => {
+  if (db.session) {
+    await db.session.destroy({ where: {} });
+  }
+  if (db.user) {
+    await db.user.destroy({ where: {} });
+  }
+};
+
+export const registerUser = async (overrides = {}) => {
+  userCounter += 1;
+  const payload = {
+    fName: "Jane",
+    lName: "Doe",
+    email: `user${userCounter}@example.com`,
+    username: `user${userCounter}`,
+    password: "password123",
+    ...overrides,
+  };
+
+  const res = await request(app).post("/todo/register").send(payload);
+  return {
+    ...res.body,
+    status: res.status,
+    password: payload.password,
+  };
+};
