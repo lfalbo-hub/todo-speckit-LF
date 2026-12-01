@@ -14,6 +14,9 @@ export const syncTestDatabase = async () => {
 };
 
 export const resetTestDatabase = async () => {
+  if (db.todo) {
+    await db.todo.destroy({ where: {} });
+  }
   if (db.list) {
     await db.list.destroy({ where: {} });
   }
@@ -30,6 +33,14 @@ export const createListForUser = async (token, overrides = {}) => {
     .post("/todo/lists")
     .set("Authorization", `Bearer ${token}`)
     .send({ name: "My List", ...overrides });
+  return res.body;
+};
+
+export const createTodoForList = async (token, listId, overrides = {}) => {
+  const res = await request(app)
+    .post(`/todo/lists/${listId}/todos`)
+    .set("Authorization", `Bearer ${token}`)
+    .send({ title: "My Todo", ...overrides });
   return res.body;
 };
 

@@ -94,3 +94,13 @@ export async function getAccessibleListOrNull(req, listId) {
   });
   return row ?? null;
 }
+
+/**
+ * Load a todo only when it belongs to the authenticated user.
+ */
+export async function getAccessibleTodoOrNull(req, todoId) {
+  const row = await db.todo.findOne({
+    where: { id: todoId, userId: req.user.id },
+  });
+  return row ?? null;
+}

@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** Features 1–2 implemented.
+**Status:** Features 1–3 implemented.
 
 Base path: `/todo` (mounted in `backend/server.js`).
 
@@ -15,7 +15,11 @@ Base path: `/todo` (mounted in `backend/server.js`).
 | `GET` | `/todo/lists` | Yes | Fetch all owned lists ordered alphabetically (`200`) |
 | `POST` | `/todo/lists` | Yes | Create a new list owned by caller (`201`) |
 | `PUT` | `/todo/lists/:listId` | Yes | Rename an owned list (`200`) |
-| `DELETE` | `/todo/lists/:listId` | Yes | Delete an owned list (`200`) |
+| `DELETE` | `/todo/lists/:listId` | Yes | Delete an owned list and cascade todos (`200`) |
+| `GET` | `/todo/lists/:listId/todos` | Yes | Fetch todos in an owned list (`200`) |
+| `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo (`completed: false`) to an owned list (`201`) |
+| `PUT` | `/todo/todos/:id` | Yes | Update an owned todo (`title` and/or `completed`) (`200`) |
+| `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo (`200`) |
 
 ## Payloads
 
@@ -70,12 +74,42 @@ Flat JSON (no envelope):
 }
 ```
 
+### `POST /todo/lists/:listId/todos` request
+```json
+{
+  "title": "Buy milk"
+}
+```
+
+### `PUT /todo/todos/:id` request
+```json
+{
+  "title": "Buy oat milk",
+  "completed": true
+}
+```
+
+### Todo success response (`200` / `201`)
+```json
+{
+  "id": 10,
+  "listId": 1,
+  "title": "Buy milk",
+  "completed": false,
+  "userId": 42,
+  "createdAt": "2026-07-02T12:05:00.000Z",
+  "updatedAt": "2026-07-02T12:05:00.000Z"
+}
+```
+
 ### Errors
-- `400 Bad Request`: `{ "message": "Human-readable explanation." }` (missing/invalid fields, list name > 100 chars, invalid route ID, duplicate username `"Username is already taken."`, duplicate email `"Email is already registered."`).
+- `400 Bad Request`: `{ "message": "Human-readable explanation." }` (missing/invalid fields, list name > 100 chars, todo title > 255 chars, invalid route ID, duplicate username `"Username is already taken."`, duplicate email `"Email is already registered."`).
 - `401 Unauthorized`:
   - Invalid login credentials: `{ "message": "Invalid username or password." }`
   - Missing/invalid/expired Bearer token on protected routes: `{ "message": "Unauthorized! ..." }`
-- `404 Not Found`: `{ "message": "List with id=<id> not found." }` (missing or unowned list; never `403`).
+- `404 Not Found`:
+  - Missing or unowned list: `{ "message": "List with id=<id> not found." }`
+  - Missing or unowned todo: `{ "message": "Todo with id=<id> not found." }`
 
 ## Conventions
 
@@ -89,3 +123,4 @@ Flat JSON (no envelope):
 |------|------------|
 | `/todo/register`, `/todo/login`, `/todo/logout` | [Feature 1 — User Authentication & Session Management](../feature-1-user-auth.md) |
 | `/todo/lists`, `/todo/lists/:listId` | [Feature 2 — Todo List Management](../feature-2-todo-list-management.md) |
+| `/todo/lists/:listId/todos`, `/todo/todos/:id` | [Feature 3 — Todo List Item Management](../feature-3-todo-list-item-management.md) |

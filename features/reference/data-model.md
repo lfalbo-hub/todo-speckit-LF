@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Features 1–2 implemented (`users`, `sessions`, `lists`).
+**Status:** Features 1–3 implemented (`users`, `sessions`, `lists`, `todos`).
 
 ## Tables
 
@@ -33,12 +33,27 @@
 | `createdAt` | DATE | Sequelize timestamps |
 | `updatedAt` | DATE | Sequelize timestamps |
 
+### `todos`
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `listId` | INTEGER FK | Required; references `lists.id`; cascade on list delete |
+| `title` | STRING(255) | Required; trimmed, max 255 chars |
+| `completed` | BOOLEAN | Required; default `false` |
+| `userId` | INTEGER FK | Required; references `users.id`; set from `req.user.id` on create |
+| `createdAt` | DATE | Sequelize timestamps |
+| `updatedAt` | DATE | Sequelize timestamps |
+
 ## Associations
 
 - `User.hasMany(Session, { foreignKey: "userId", as: "sessions", onDelete: "CASCADE" })`
 - `Session.belongsTo(User, { foreignKey: "userId", as: "user" })`
 - `User.hasMany(List, { foreignKey: "userId", as: "lists", onDelete: "CASCADE" })`
 - `List.belongsTo(User, { foreignKey: "userId", as: "user" })`
+- `List.hasMany(Todo, { foreignKey: "listId", as: "todos", onDelete: "CASCADE" })`
+- `Todo.belongsTo(List, { foreignKey: "listId", as: "list" })`
+- `User.hasMany(Todo, { foreignKey: "userId", as: "todos", onDelete: "CASCADE" })`
+- `Todo.belongsTo(User, { foreignKey: "userId", as: "user" })`
 
 ## Feature provenance
 
@@ -46,3 +61,4 @@
 |------|------------|
 | `users`, `sessions`, User↔Session association | [Feature 1 — User Authentication & Session Management](../feature-1-user-auth.md) |
 | `lists`, User↔List association | [Feature 2 — Todo List Management](../feature-2-todo-list-management.md) |
+| `todos`, List↔Todo & User↔Todo associations | [Feature 3 — Todo List Item Management](../feature-3-todo-list-item-management.md) |

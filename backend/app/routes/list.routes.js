@@ -1,8 +1,11 @@
 import { Router } from "express";
 import listController from "../controllers/list.controller.js";
+import listTodoRoutes from "./list-todo.routes.js";
 import { authenticate } from "../authorization/authorization.js";
 
 const router = Router();
+
+router.use("/:listId/todos", listTodoRoutes);
 
 router.get("/", [authenticate], listController.findAll);
 router.post("/", [authenticate], listController.create);
