@@ -23,7 +23,9 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Authenticated requests resolve `req.user.id` and `req.user.role` via `authenticate` Bearer middleware | `authorization.js` | [Feature 1](../feature-1-user-auth.md) |
 | Frontend persists auth payload in `localStorage` key `user`; `401` responses clear `user` and redirect to `login` | `services.js`, `Login.vue`, `Register.vue` | [Feature 1](../feature-1-user-auth.md) |
 | Protected routes require `user.token`; signed-in users visiting `login`/`register` redirect to `home` | `frontend/src/router.js` | [Feature 1](../feature-1-user-auth.md) |
-| Auth pages hide `MenuBar`; `MenuBar` displays user name and **Sign out** on protected routes | `App.vue`, `MenuBar.vue` | [Feature 2](../feature-2-todo-list-management.md) |
+| Auth pages hide `MenuBar`; `MenuBar` renders a user-icon profile dropdown (`Edit Profile`, `Log out`) with no standalone **Sign out** button | `App.vue`, `MenuBar.vue` | [Feature 4](../feature-4-user-profile-management.md) |
+| Profile endpoints enforce self-access only (`req.user.id`); cross-user `GET`/`PUT /todo/users/:id` returns `404` | `user.controller.js`, `getAccessibleUserOrNull` | [Feature 4](../feature-4-user-profile-management.md) |
+| Profile updates trim strings, normalize `username` lowercase, use shared `emailRules`, optionally hash password (≥ 8 chars), and sync `localStorage` `user` + `user-logged-in` | `user.controller.js`, `MenuBar.vue` | [Feature 4](../feature-4-user-profile-management.md) |
 | Lists are user-scoped (`userId: req.user.id`); body `userId` is ignored on create; cross-user list access returns `404` | `list.controller.js`, `getAccessibleListOrNull` | [Feature 2](../feature-2-todo-list-management.md) |
 | List names are trimmed, required, max `100` chars; `GET /todo/lists` and UI sort lists alphabetically (`A–Z`) | `list.controller.js`, `Dashboard.vue` | [Feature 2](../feature-2-todo-list-management.md) |
 | `Dashboard.vue` shows single-view lists with dialog add/rename/delete and empty-state `"No lists yet. Create your first list."` | `Dashboard.vue` | [Feature 2](../feature-2-todo-list-management.md) |

@@ -104,3 +104,14 @@ export async function getAccessibleTodoOrNull(req, todoId) {
   });
   return row ?? null;
 }
+
+/**
+ * Load a user profile only when the target id matches the authenticated caller.
+ */
+export async function getAccessibleUserOrNull(req, userId) {
+  if (Number(userId) !== Number(req.user.id)) {
+    return null;
+  }
+  const row = await db.user.findByPk(req.user.id);
+  return row ?? null;
+}

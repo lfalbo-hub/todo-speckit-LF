@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** Features 1–3 implemented.
+**Status:** Features 1–4 implemented.
 
 Base path: `/todo` (mounted in `backend/server.js`).
 
@@ -20,6 +20,8 @@ Base path: `/todo` (mounted in `backend/server.js`).
 | `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo (`completed: false`) to an owned list (`201`) |
 | `PUT` | `/todo/todos/:id` | Yes | Update an owned todo (`title` and/or `completed`) (`200`) |
 | `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo (`200`) |
+| `GET` | `/todo/users/:id` | Yes | Fetch authenticated user's own profile (`200`) |
+| `PUT` | `/todo/users/:id` | Yes | Update authenticated user's own profile (`200`) |
 
 ## Payloads
 
@@ -102,14 +104,41 @@ Flat JSON (no envelope):
 }
 ```
 
+### `PUT /todo/users/:id` request
+`password` is optional (omit to keep current password):
+```json
+{
+  "fName": "Jane",
+  "lName": "Doe",
+  "email": "jane@example.com",
+  "username": "jdoe",
+  "password": "newpassword123"
+}
+```
+
+### Profile success response (`200`)
+```json
+{
+  "id": 42,
+  "fName": "Jane",
+  "lName": "Doe",
+  "email": "jane@example.com",
+  "username": "jdoe",
+  "role": "worker",
+  "createdAt": "2026-07-02T12:00:00.000Z",
+  "updatedAt": "2026-07-02T12:05:00.000Z"
+}
+```
+
 ### Errors
-- `400 Bad Request`: `{ "message": "Human-readable explanation." }` (missing/invalid fields, list name > 100 chars, todo title > 255 chars, invalid route ID, duplicate username `"Username is already taken."`, duplicate email `"Email is already registered."`).
+- `400 Bad Request`: `{ "message": "Human-readable explanation." }` (missing/invalid fields, list name > 100 chars, todo title > 255 chars, short password < 8 chars, invalid route ID, duplicate username `"Username is already taken."`, duplicate email `"Email is already registered."`).
 - `401 Unauthorized`:
   - Invalid login credentials: `{ "message": "Invalid username or password." }`
   - Missing/invalid/expired Bearer token on protected routes: `{ "message": "Unauthorized! ..." }`
 - `404 Not Found`:
   - Missing or unowned list: `{ "message": "List with id=<id> not found." }`
   - Missing or unowned todo: `{ "message": "Todo with id=<id> not found." }`
+  - Missing or other user's profile: `{ "message": "User with id=<id> not found." }`
 
 ## Conventions
 
@@ -124,3 +153,4 @@ Flat JSON (no envelope):
 | `/todo/register`, `/todo/login`, `/todo/logout` | [Feature 1 — User Authentication & Session Management](../feature-1-user-auth.md) |
 | `/todo/lists`, `/todo/lists/:listId` | [Feature 2 — Todo List Management](../feature-2-todo-list-management.md) |
 | `/todo/lists/:listId/todos`, `/todo/todos/:id` | [Feature 3 — Todo List Item Management](../feature-3-todo-list-item-management.md) |
+| `/todo/users/:id` | [Feature 4 — User Profile Management](../feature-4-user-profile-management.md) |

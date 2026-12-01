@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Features 1–3 implemented (`users`, `sessions`, `lists`, `todos`).
+**Status:** Features 1–4 implemented (`users`, `sessions`, `lists`, `todos`).
 
 ## Tables
 
@@ -62,3 +62,4 @@
 | `users`, `sessions`, User↔Session association | [Feature 1 — User Authentication & Session Management](../feature-1-user-auth.md) |
 | `lists`, User↔List association | [Feature 2 — Todo List Management](../feature-2-todo-list-management.md) |
 | `todos`, List↔Todo & User↔Todo associations | [Feature 3 — Todo List Item Management](../feature-3-todo-list-item-management.md) |
+| User profile fields editable via `PUT /todo/users/:id` (`role` read-only) | [Feature 4 — User Profile Management](../feature-4-user-profile-management.md) |
