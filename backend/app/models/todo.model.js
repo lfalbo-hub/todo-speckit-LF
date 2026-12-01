@@ -26,6 +26,11 @@ const todoModel = (sequelize, Sequelize) => {
       allowNull: false,
       defaultValue: false,
     },
+    dueDate: {
+      type: Sequelize.DATEONLY,
+      allowNull: true,
+      defaultValue: null,
+    },
     userId: {
       type: Sequelize.INTEGER,
       allowNull: false,

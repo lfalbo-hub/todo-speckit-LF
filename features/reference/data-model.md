@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Features 1–4 implemented (`users`, `sessions`, `lists`, `todos`).
+**Status:** Features 1–5 implemented (`users`, `sessions`, `lists`, `todos`).
 
 ## Tables
 
@@ -40,6 +40,7 @@
 | `listId` | INTEGER FK | Required; references `lists.id`; cascade on list delete |
 | `title` | STRING(255) | Required; trimmed, max 255 chars |
 | `completed` | BOOLEAN | Required; default `false` |
+| `dueDate` | DATEONLY | Nullable (`null` default); optional calendar date (`YYYY-MM-DD`) |
 | `userId` | INTEGER FK | Required; references `users.id`; set from `req.user.id` on create |
 | `createdAt` | DATE | Sequelize timestamps |
 | `updatedAt` | DATE | Sequelize timestamps |
@@ -63,3 +64,4 @@
 | `lists`, User↔List association | [Feature 2 — Todo List Management](../feature-2-todo-list-management.md) |
 | `todos`, List↔Todo & User↔Todo associations | [Feature 3 — Todo List Item Management](../feature-3-todo-list-item-management.md) |
 | User profile fields editable via `PUT /todo/users/:id` (`role` read-only) | [Feature 4 — User Profile Management](../feature-4-user-profile-management.md) |
+| `todos.dueDate` (`DATEONLY`) | [Feature 5 — Todo Due Date](../feature-5-todo-due-date.md) |

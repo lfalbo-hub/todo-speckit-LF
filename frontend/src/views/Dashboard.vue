@@ -2,6 +2,12 @@
 import { onMounted, ref } from "vue";
 import listServices from "../services/listServices.js";
 import todoServices from "../services/todoServices.js";
+import {
+  optionalDueDateRules,
+  formatDueDate,
+  isTodoOverdue,
+  toDateInputValue,
+} from "../config/validation.js";
 
 const lists = ref([]);
 const loading = ref(false);
@@ -31,11 +37,13 @@ const todosError = ref("");
 const addTodoDialog = ref(false);
 const addTodoFormRef = ref(null);
 const newTodoTitle = ref("");
+const newTodoDueDate = ref("");
 
 const editTodoDialog = ref(false);
 const editTodoFormRef = ref(null);
 const editingTodo = ref(null);
 const editTodoTitle = ref("");
+const editTodoDueDate = ref("");
 
 const deleteTodoDialog = ref(false);
 const deletingTodo = ref(null);
@@ -215,6 +223,7 @@ const closeItemsDialog = () => {
 
 const openAddTodoDialog = () => {
   newTodoTitle.value = "";
+  newTodoDueDate.value = "";
   todoDialogError.value = "";
   addTodoDialog.value = true;
 };
@@ -234,11 +243,16 @@ const handleCreateTodo = async () => {
     return;
   }
 
+  const payload = {
+    title: newTodoTitle.value.trim(),
+  };
+  if (newTodoDueDate.value) {
+    payload.dueDate = toDateInputValue(newTodoDueDate.value);
+  }
+
   todoSubmitting.value = true;
   try {
-    const res = await todoServices.createTodo(activeList.value.id, {
-      title: newTodoTitle.value.trim(),
-    });
+    const res = await todoServices.createTodo(activeList.value.id, payload);
     todos.value = sortTodos([...todos.value, res.data]);
     closeAddTodoDialog();
   } catch (err) {
@@ -267,6 +281,7 @@ const toggleTodoCompleted = async (todo) => {
 const openEditTodoDialog = (todo) => {
   editingTodo.value = todo;
   editTodoTitle.value = todo.title;
+  editTodoDueDate.value = toDateInputValue(todo.dueDate);
   todoDialogError.value = "";
   editTodoDialog.value = true;
 };
@@ -287,11 +302,18 @@ const handleUpdateTodo = async () => {
     return;
   }
 
+  const payload = {
+    title: editTodoTitle.value.trim(),
+  };
+  if (editTodoDueDate.value) {
+    payload.dueDate = toDateInputValue(editTodoDueDate.value);
+  } else if (editingTodo.value.dueDate) {
+    payload.dueDate = null;
+  }
+
   todoSubmitting.value = true;
   try {
-    const res = await todoServices.updateTodo(editingTodo.value.id, {
-      title: editTodoTitle.value.trim(),
-    });
+    const res = await todoServices.updateTodo(editingTodo.value.id, payload);
     todos.value = sortTodos(
       todos.value.map((item) =>
         item.id === editingTodo.value.id ? res.data : item
@@ -616,6 +638,14 @@ const handleDeleteTodo = async () => {
                 {{ todo.title }}
               </v-list-item-title>
 
+              <v-list-item-subtitle
+                v-if="todo.dueDate"
+                data-testid="todo-due-date"
+                :class="{ 'text-error font-weight-medium': isTodoOverdue(todo) }"
+              >
+                Due {{ formatDueDate(todo.dueDate) }}
+              </v-list-item-subtitle>
+
               <template #append>
                 <v-btn
                   icon="mdi-pencil"
@@ -667,6 +697,14 @@ const handleDeleteTodo = async () => {
               :rules="todoTitleRules"
               autofocus
             />
+            <v-text-field
+              v-model="newTodoDueDate"
+              label="Due date (optional)"
+              name="todoDueDate"
+              type="date"
+              :rules="optionalDueDateRules"
+              class="mt-2"
+            />
           </v-card-text>
           <v-card-actions class="justify-end">
             <v-btn
@@ -711,6 +749,15 @@ const handleDeleteTodo = async () => {
               name="editTodoTitle"
               :rules="todoTitleRules"
               autofocus
+            />
+            <v-text-field
+              v-model="editTodoDueDate"
+              label="Due date (optional)"
+              name="editTodoDueDate"
+              type="date"
+              clearable
+              :rules="optionalDueDateRules"
+              class="mt-2"
             />
           </v-card-text>
           <v-card-actions class="justify-end">

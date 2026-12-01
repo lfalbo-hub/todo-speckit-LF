@@ -4,6 +4,7 @@ import {
   getAccessibleListOrNull,
   getAccessibleTodoOrNull,
 } from "../authorization/authorization.js";
+import { parseAndValidateDueDate } from "../utils/dueDate.js";
 
 const Todo = db.todo;
 
@@ -78,9 +79,15 @@ exports.create = async (req, res) => {
       return res.status(400).send({ message: error });
     }
 
+    const parsedDueDate = parseAndValidateDueDate(req.body?.dueDate);
+    if (parsedDueDate.error) {
+      return res.status(400).send({ message: parsedDueDate.error });
+    }
+
     const todo = await Todo.create({
       title,
       completed: false,
+      dueDate: parsedDueDate.provided ? parsedDueDate.dueDate : null,
       listId: list.id,
       userId: req.user.id,
     });
@@ -105,11 +112,13 @@ exports.update = async (req, res) => {
 
     const hasTitle = req.body?.title !== undefined;
     const hasCompleted = req.body?.completed !== undefined;
+    const parsedDueDate = parseAndValidateDueDate(req.body?.dueDate);
+    const hasDueDate = parsedDueDate.provided;
 
-    if (!hasTitle && !hasCompleted) {
+    if (!hasTitle && !hasCompleted && !hasDueDate) {
       return res
         .status(400)
-        .send({ message: "Provide title or completed to update." });
+        .send({ message: "Provide title, completed, or dueDate to update." });
     }
 
     if (hasTitle) {
@@ -127,6 +136,13 @@ exports.update = async (req, res) => {
           .send({ message: "Completed must be a boolean." });
       }
       todo.completed = req.body.completed;
+    }
+
+    if (hasDueDate) {
+      if (parsedDueDate.error) {
+        return res.status(400).send({ message: parsedDueDate.error });
+      }
+      todo.dueDate = parsedDueDate.dueDate;
     }
 
     await todo.save();

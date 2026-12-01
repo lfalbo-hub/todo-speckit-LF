@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** Features 1–4 implemented.
+**Status:** Features 1–5 implemented.
 
 Base path: `/todo` (mounted in `backend/server.js`).
 
@@ -79,17 +79,21 @@ Flat JSON (no envelope):
 ### `POST /todo/lists/:listId/todos` request
 ```json
 {
-  "title": "Buy milk"
+  "title": "Buy milk",
+  "dueDate": "2026-07-15"
 }
 ```
+(`dueDate` is optional; omit or send `null` for no due date.)
 
 ### `PUT /todo/todos/:id` request
 ```json
 {
   "title": "Buy oat milk",
-  "completed": true
+  "completed": true,
+  "dueDate": "2026-07-20"
 }
 ```
+(Send `"dueDate": null` to clear; omit to keep current value.)
 
 ### Todo success response (`200` / `201`)
 ```json
@@ -98,11 +102,13 @@ Flat JSON (no envelope):
   "listId": 1,
   "title": "Buy milk",
   "completed": false,
+  "dueDate": "2026-07-15",
   "userId": 42,
   "createdAt": "2026-07-02T12:05:00.000Z",
   "updatedAt": "2026-07-02T12:05:00.000Z"
 }
 ```
+(`dueDate` is `null` when not set.)
 
 ### `PUT /todo/users/:id` request
 `password` is optional (omit to keep current password):
@@ -131,7 +137,7 @@ Flat JSON (no envelope):
 ```
 
 ### Errors
-- `400 Bad Request`: `{ "message": "Human-readable explanation." }` (missing/invalid fields, list name > 100 chars, todo title > 255 chars, short password < 8 chars, invalid route ID, duplicate username `"Username is already taken."`, duplicate email `"Email is already registered."`).
+- `400 Bad Request`: `{ "message": "Human-readable explanation." }` (missing/invalid fields, list name > 100 chars, todo title > 255 chars, invalid `dueDate` not in `YYYY-MM-DD` format, short password < 8 chars, invalid route ID, duplicate username `"Username is already taken."`, duplicate email `"Email is already registered."`).
 - `401 Unauthorized`:
   - Invalid login credentials: `{ "message": "Invalid username or password." }`
   - Missing/invalid/expired Bearer token on protected routes: `{ "message": "Unauthorized! ..." }`
@@ -154,3 +160,4 @@ Flat JSON (no envelope):
 | `/todo/lists`, `/todo/lists/:listId` | [Feature 2 — Todo List Management](../feature-2-todo-list-management.md) |
 | `/todo/lists/:listId/todos`, `/todo/todos/:id` | [Feature 3 — Todo List Item Management](../feature-3-todo-list-item-management.md) |
 | `/todo/users/:id` | [Feature 4 — User Profile Management](../feature-4-user-profile-management.md) |
+| Todo optional `dueDate` (`YYYY-MM-DD` / `null`) | [Feature 5 — Todo Due Date](../feature-5-todo-due-date.md) |

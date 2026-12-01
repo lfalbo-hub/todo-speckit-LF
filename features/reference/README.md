@@ -33,3 +33,4 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Todo list CRUD, user-scoped ownership, `MenuBar`, single-view `Dashboard` | [Feature 2 — Todo List Management](../feature-2-todo-list-management.md) |
 | Todo item CRUD, parent-list/item ownership, cascade delete, list-items & nested item dialogs | [Feature 3 — Todo List Item Management](../feature-3-todo-list-item-management.md) |
 | User profile view/edit API, `MenuBar` profile dropdown & Edit Profile dialog, single **Log out** | [Feature 4 — User Profile Management](../feature-4-user-profile-management.md) |
+| Optional todo `dueDate` (`DATEONLY` / `YYYY-MM-DD`), formatted display, local overdue styling | [Feature 5 — Todo Due Date](../feature-5-todo-due-date.md) |
